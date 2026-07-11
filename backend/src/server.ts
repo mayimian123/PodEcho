@@ -16,6 +16,10 @@ app.use(express.json());
 initDb();
 
 // Routes
+app.get('/api/health', (req, res) => {
+    res.send('PodEcho Backend is running');
+});
+
 app.use('/api/podcasts', podcastRoutes);
 app.use('/api/ai', aiRoutes);
 
@@ -27,13 +31,8 @@ const distPath = path.join(__dirname, '../../dist');
 app.use(express.static(distPath));
 
 // Anything that doesn't match the above, send back index.html
-app.get('*', (req, res) => {
+app.use((req, res) => {
     res.sendFile(path.join(distPath, 'index.html'));
-});
-
-// Health check endpoint (optional, can be under /api/health)
-app.get('/api/health', (req, res) => {
-    res.send('PodEcho Backend is running');
 });
 
 // Start server

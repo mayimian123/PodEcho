@@ -1,5 +1,6 @@
 import { Podcast, Note, NoteType } from '../types';
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 
 export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?: any): string => {
   const highlights = notes.filter(n => n.type === NoteType.HIGHLIGHT);
@@ -8,14 +9,23 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
 
   const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-  // Use marked to parse markdown in content, ensuring it's a string
+  const escapeHTML = (value: string) =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+
   const parseMarkdown = (text: string) => {
     try {
-      return marked.parse(text);
+      return DOMPurify.sanitize(marked.parse(text) as string);
     } catch (e) {
-      return text;
+      return escapeHTML(text);
     }
   };
+
+  const renderQuote = (text: string) => escapeHTML(text);
 
   // Inline CSS for the report
   const styles = `
@@ -108,7 +118,7 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
       <div class="summary-section">
         <div class="summary-heading">✨ Core Insights</div>
         <div class="summary-content">
-          ${core_insights || 'No insights generated.'}
+          ${escapeHTML(core_insights || 'No insights generated.')}
         </div>
       </div>
       
@@ -116,7 +126,7 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
         <div class="summary-heading">🌱 Personal Growth</div>
         <div class="summary-content">
           ${personal_growth && personal_growth.length > 0 ?
-        `<ul>${personal_growth.map((item: string) => `<li>${item}</li>`).join('')}</ul>`
+        `<ul>${personal_growth.map((item: string) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>`
         : 'No growth points generated.'}
         </div>
       </div>
@@ -125,7 +135,7 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
         <div class="summary-heading">🎯 Action Items</div>
         <div class="summary-content">
           ${actionable_tips && actionable_tips.length > 0 ?
-        `<ul>${actionable_tips.map((item: string) => `<li>${item}</li>`).join('')}</ul>`
+        `<ul>${actionable_tips.map((item: string) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>`
         : 'No action items generated.'}
         </div>
       </div>
@@ -139,7 +149,7 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>PodEcho Report - ${podcast.title}</title>
+  <title>PodEcho Report - ${escapeHTML(podcast.title)}</title>
   <style>${styles}</style>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
 </head>
@@ -151,10 +161,10 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
         PodEcho
       </div>
       <div class="report-title">Learning Report</div>
-      <h1 class="podcast-title">${podcast.title}</h1>
+      <h1 class="podcast-title">${escapeHTML(podcast.title)}</h1>
       <div class="meta-divider"></div>
       <div class="meta-info">
-        ${podcast.host} &nbsp;|&nbsp; ${podcast.duration} &nbsp;|&nbsp; ${dateStr}
+        ${escapeHTML(podcast.host)} &nbsp;|&nbsp; ${escapeHTML(podcast.duration)} &nbsp;|&nbsp; ${dateStr}
       </div>
     </div>
 
@@ -185,7 +195,7 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
       <div class="group-title">📝 Highlights</div>
       ${highlights.map(note => `
         <div class="note-card highlight">
-          <div class="quote-box">"${note.originalText}"</div>
+          <div class="quote-box">"${renderQuote(note.originalText)}"</div>
         </div>
       `).join('')}
     </div>
@@ -196,7 +206,7 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
       <div class="group-title">✨ Extracted Insights</div>
       ${extracts.map(note => `
         <div class="note-card extract">
-          <div class="quote-box">"${note.originalText}"</div>
+          <div class="quote-box">"${renderQuote(note.originalText)}"</div>
           <div class="note-content">
             <span class="insight-label">Insight</span>
             ${parseMarkdown(note.content || '')}
@@ -211,7 +221,7 @@ export const generateReportHTML = (podcast: Podcast, notes: Note[], summaryData?
       <div class="group-title">💬 Deep Reflections</div>
       ${deepDives.map(note => `
         <div class="note-card deep-dive">
-          <div class="quote-box">"${note.originalText}"</div>
+          <div class="quote-box">"${renderQuote(note.originalText)}"</div>
           <div class="note-content">
             <span class="insight-label">Reflection</span>
             <div style="white-space: pre-wrap;">${parseMarkdown(note.content || '')}</div>
