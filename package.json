@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "data:export": "node scripts/export-podcast-data.mjs",
-    "prebuild": "npm run data:export",
     "build": "vite build",
     "preview": "vite preview"
   },

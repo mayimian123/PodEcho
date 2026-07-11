@@ -7,7 +7,7 @@ PodEcho is structured as a static Vite frontend with server-side AI Functions:
 - AI endpoints: `api/ai/*.ts`
 - Secret: `DEEPSEEK_API_KEY`, available only to Vercel Functions
 
-SQLite remains the source dataset for local curation. Every production build runs `npm run data:export`, so the hosted demo does not need a database or persistent filesystem.
+SQLite remains the source dataset for local curation. The exported assets are committed to Git, so production builds do not need a database or persistent filesystem.
 
 ## Deploy from GitHub
 

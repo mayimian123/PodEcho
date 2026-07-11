@@ -61,7 +61,7 @@ npm install
 npm run build
 ```
 
-The build automatically exports the curated SQLite dataset and transcript files into static assets.
+The curated dataset and transcript files are committed as static assets. Run `npm run data:export` after changing the local source dataset.
 
 Set up the backend:
 
