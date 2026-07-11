@@ -10,10 +10,9 @@ export const NavBar: React.FC = () => {
         <span className="font-serif font-bold text-xl text-deep-space-blue">PodEcho</span>
       </Link>
       <div className="flex items-center gap-4">
-        {/* Placeholder for future nav items */}
-        <button className="text-sm font-medium text-slate-grey hover:text-toffee-brown transition-colors">
+        <Link to="/browse" className="text-sm font-medium text-slate-grey hover:text-toffee-brown transition-colors">
           Browse Podcasts
-        </button>
+        </Link>
       </div>
     </nav>
   );

@@ -1,102 +1,77 @@
-# Deployment Guide for PodEcho
+# Deploy PodEcho to Vercel
 
-This application is built with a React frontend (Vite) and a Node.js/Express backend. To deploy it to a server (e.g., Ubuntu/Debian), follow these steps.
+PodEcho is structured as a static Vite frontend with server-side AI Functions:
 
-## Prerequisites
+- Podcast metadata: `public/data/podcasts.json`
+- Transcripts: `public/data/transcripts/*.txt`
+- AI endpoints: `api/ai/*.ts`
+- Secret: `DEEPSEEK_API_KEY`, available only to Vercel Functions
 
-- **Node.js**: Version 18+ recommended.
-- **Git**: To clone the repository.
-- **PM2**: To keep the process running.
+SQLite remains the source dataset for local curation. Every production build runs `npm run data:export`, so the hosted demo does not need a database or persistent filesystem.
 
-## 1. Quick Setup Script
+## Deploy from GitHub
 
-We have provided a deployment script. You can run:
+1. Import the GitHub repository in Vercel.
+2. Keep the detected framework as **Vite**.
+3. Add `DEEPSEEK_API_KEY` under **Settings > Environment Variables** for Production and Preview.
+4. Deploy.
 
-```bash
-# Make script executable
-chmod +x ./deploy.sh
+The included `vercel.json` defines the build output and AI Function duration. A paid Vercel plan is not required for a small portfolio demo unless usage grows beyond the Hobby limits.
 
-# Run it
-./deploy.sh
+## Verify the Deployment
+
+Open these URLs on the deployed domain:
+
+```text
+/
+/data/podcasts.json
+/#/browse
 ```
 
-Or follow the manual steps below.
+Then verify the product flow:
 
-## 2. Server Setup (Manual)
+1. Open an episode and switch to Transcript.
+2. Highlight a passage and use Extract Insight.
+3. Start a Deep Dive and confirm the answer streams into the page.
+4. Save the reflection and generate the learning report.
 
-### Step 1: Clone the Repo
+If browsing works but AI actions fail, check that `DEEPSEEK_API_KEY` is configured for the deployment environment and inspect the Function logs in Vercel.
+
+## Local Production Run
+
+The existing Express backend is retained for local development and as a fallback:
+
 ```bash
-git clone https://github.com/mayimian123/PodEcho.git
-cd PodEcho
-```
-
-### Step 2: Install Dependencies & Build Frontend
-The backend is configured to serve the frontend static files from the `dist` directory.
-
-```bash
-# Install root dependencies (Frontend)
 npm install
-
-# Build the Frontend
 npm run build
-```
-
-This will create a `dist` folder in the root directory.
-
-### Step 3: Setup Backend
-```bash
 cd backend
-
-# Install backend dependencies
 npm install
-
-# Create/Update .env file
-# Make sure to copy your .env.example or set your API Keys!
-cp ../.env .env  # Assuming you have a .env in root or just create new one
-nano .env
+cp .env.example .env
 ```
 
-Ensure your `.env` contains necessary keys (e.g., `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, etc.).
+Set the local secret in `backend/.env`:
 
-### Step 4: Run the Application
-You can run it directly:
+```bash
+PORT=3000
+DEEPSEEK_API_KEY=your_deepseek_api_key_here
+```
+
+Run and open the app:
 
 ```bash
 npm run start
 ```
 
-Or better, use **PM2** for production process management:
+```text
+http://localhost:3000
+```
+
+## Updating the Demo Dataset
+
+After changing `backend/podcasts.db` or files under `backend/transcripts`, regenerate the static assets:
 
 ```bash
-# Install PM2 globally if not installed
-npm install -g pm2
-
-# Start the server
-pm2 start src/server.ts --interpreter ./node_modules/.bin/ts-node --name "podecho"
-
-# Save so it restarts on reboot
-pm2 save
-pm2 startup
+npm run data:export
 ```
 
-Your service should now be running on port **3000**.
-
-### Step 5: (Optional) Nginx Reverse Proxy
-To serve on port 80 (HTTP) or 443 (HTTPS), use Nginx.
-
-Example config (`/etc/nginx/sites-available/podecho`):
-```nginx
-server {
-    listen 80;
-    server_name your-domain.com;
-
-    location / {
-        proxy_pass http://localhost:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-}
-```
+Commit the resulting `public/data` changes so GitHub and Vercel use the same reviewed dataset.

@@ -5,19 +5,23 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "data:export": "node scripts/export-podcast-data.mjs",
+    "prebuild": "npm run data:export",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "dompurify": "^3.4.11",
+    "lucide-react": "^0.563.0",
+    "marked": "4.3.0",
+    "openai": "^6.15.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "lucide-react": "^0.563.0",
-    "@google/genai": "^1.38.0",
-    "react-router-dom": "^7.13.0",
     "react-markdown": "9.0.1",
-    "marked": "4.3.0"
+    "react-router-dom": "^7.18.1"
   },
   "devDependencies": {
+    "@types/dompurify": "^3.0.5",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "~5.8.2",

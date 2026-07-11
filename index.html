@@ -64,6 +64,14 @@
       ::-webkit-scrollbar-thumb:hover {
         background: #996548;
       }
+      .host-filter-scroll {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        mask-image: linear-gradient(to right, black 0, black calc(100% - 28px), transparent 100%);
+      }
+      .host-filter-scroll::-webkit-scrollbar {
+        display: none;
+      }
     </style>
   <script type="importmap">
 {

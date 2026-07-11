@@ -26,12 +26,14 @@ export const ReadReflect: React.FC = () => {
   const [showReportPreview, setShowReportPreview] = useState(false);
   const [chatContext, setChatContext] = useState<string>('');
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const [notesReady, setNotesReady] = useState(false);
 
   // Selection Popover State
   const [selectionRange, setSelectionRange] = useState<Range | null>(null);
   const [popoverPos, setPopoverPos] = useState<{ top: number, left: number } | null>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const storageKey = id ? `podecho-notes-${id}` : '';
 
   // ... (existing useEffects)
 
@@ -152,6 +154,31 @@ export const ReadReflect: React.FC = () => {
       getPodcastById(id).then(setPodcast).catch(console.error);
     }
   }, [id]);
+
+  useEffect(() => {
+    if (!storageKey) return;
+    setNotesReady(false);
+
+    try {
+      const savedNotes = window.localStorage.getItem(storageKey);
+      setNotes(savedNotes ? JSON.parse(savedNotes) : []);
+    } catch (error) {
+      console.error('Failed to load saved notes', error);
+      setNotes([]);
+    } finally {
+      setNotesReady(true);
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!storageKey || !notesReady) return;
+
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(notes));
+    } catch (error) {
+      console.error('Failed to save notes', error);
+    }
+  }, [notes, notesReady, storageKey]);
 
   const handleChatSend = async () => {
     if (!chatInput.trim() || isAiThinking) return;
@@ -449,7 +476,7 @@ export const ReadReflect: React.FC = () => {
                   <button onClick={saveDeepDive} className="text-xs font-semibold text-slate-grey hover:text-toffee-brown flex items-center gap-1 transition-colors">
                     <Save size={14} /> Save & Exit
                   </button>
-                  <span className="text-[10px] text-slate-grey/50 uppercase tracking-widest">Powered by Gemini</span>
+                  <span className="text-[10px] text-slate-grey/50 uppercase tracking-widest">Powered by DeepSeek</span>
                 </div>
               </div>
             </>
