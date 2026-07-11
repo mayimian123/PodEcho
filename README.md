@@ -1,11 +1,10 @@
 # PodEcho
 
-An AI podcast memory tool that helps listeners keep what they heard, not let it pass through.
+An AI podcast memory tool that helps listeners retain what they hear and turn it into reusable knowledge.
 
 🥈 Build with TRAE @Singapore - 2nd place, Top 2%, independently built and shipped in one day.
 
-- Live Demo: https://pod-echo.vercel.app/
-- Demo Video: TODO
+- [Live Demo](https://pod-echo.vercel.app/)
 
 > The repository is ready for a Vercel demo: podcast data and transcripts ship as static assets, while AI reflection runs through server-side Vercel Functions.
 
@@ -17,25 +16,25 @@ PodEcho focuses on the learning loop after listening: mark the moment, reflect w
 
 ## How It Works
 
-```mermaid
-flowchart LR
-  A["Listen to a podcast"] --> B["Read the transcript"]
-  B --> C["Highlight moments worth keeping"]
-  C --> D["Deep dive with AI"]
-  D --> E["Export a learning report"]
-```
+### 1. Find a high-signal episode
 
-Screenshot placeholders:
+![PodEcho podcast memory library](./docs/images/podcast-library.png)
 
-1. Library view: TODO
-2. Transcript and highlight view: TODO
-3. Learning report export: TODO
+### 2. Select a passage and think with AI
+
+![PodEcho Deep Dive reflection](./docs/images/deep-dive.png)
+
+### 3. Turn reflection into a reusable learning report
+
+<p align="center">
+  <img src="./docs/images/learning-report.png" width="520" alt="PodEcho learning report summary" />
+</p>
 
 ## Product Decisions
 
-- Data source boundary: TODO - explain how the limited podcast dataset shaped the scope of the demo.
-- Learning-first interaction: TODO - explain why the product emphasizes reflection instead of becoming another generic summary tool.
-- Hackathon delivery tradeoff: TODO - explain what was intentionally kept local or lightweight to ship a working one-day prototype.
+- **Curated depth over catalog breadth.** The demo uses a small, reviewed podcast set with full transcripts so the complete learning loop remains reliable without depending on a crawler.
+- **Reflection over one-click summarization.** AI starts from a passage the listener chose, preserving user intent and turning passive consumption into an active conversation.
+- **A deployable portfolio boundary.** Podcast data ships as static assets, while DeepSeek calls run through Vercel Functions so the public demo stays simple without exposing the API key.
 
 ## Current Demo Scope
 

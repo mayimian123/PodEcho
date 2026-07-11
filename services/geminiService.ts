@@ -28,6 +28,11 @@ export const streamDeepDive = async (
     }),
   });
 
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => null);
+    throw new Error(errorBody?.error || `Deep Dive failed (${response.status})`);
+  }
+
   if (!response.body) throw new Error('No response body');
 
   const reader = response.body.getReader();
@@ -55,13 +60,19 @@ export const streamDeepDive = async (
       const dataStr = trimmed.slice(6);
       if (dataStr === '[DONE]') return;
 
+      let data: { text?: string; error?: string };
       try {
-        const data = JSON.parse(dataStr);
-        if (data.text) {
-          onChunk(data.text);
-        }
-      } catch (e) {
-        console.error('Error parsing SSE data:', e);
+        data = JSON.parse(dataStr);
+      } catch (error) {
+        console.error('Error parsing SSE data:', error);
+        continue;
+      }
+
+      if (data.error) {
+        throw new Error(data.error);
+      }
+      if (data.text) {
+        onChunk(data.text);
       }
     }
   }

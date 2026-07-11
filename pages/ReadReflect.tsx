@@ -8,6 +8,8 @@ import { Button } from '../components/Button';
 import { ArrowLeft, Download, Highlighter, Sparkles, MessageSquare, Trash2, Edit2, X, Send, Save, ArrowUp, ChevronRight, FileCode, FileText } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
+const MAX_DEEP_DIVE_SELECTION = 3_000;
+
 // @ts-ignore
 // import newTranscript from '../backend/transcripts/9b9b77c.txt?raw';
 
@@ -112,6 +114,22 @@ export const ReadReflect: React.FC = () => {
     if (!selectionRange) return;
 
     const text = selectionRange.toString();
+
+    if (type === NoteType.DEEP_DIVE && text.length > MAX_DEEP_DIVE_SELECTION) {
+      setChatContext('');
+      setChatHistory([
+        {
+          id: 'selection-too-long',
+          role: 'model',
+          text: `This passage is ${text.length.toLocaleString()} characters long. Select a focused passage under ${MAX_DEEP_DIVE_SELECTION.toLocaleString()} characters so we can explore one idea at a time.`,
+        },
+      ]);
+      setSidebarMode('chat');
+      window.getSelection()?.removeAllRanges();
+      setPopoverPos(null);
+      setSelectionRange(null);
+      return;
+    }
     const newNoteId = Date.now().toString();
 
     // Clear selection UI
@@ -207,9 +225,11 @@ export const ReadReflect: React.FC = () => {
       );
     } catch (e) {
       console.error(e);
-      // Add error message to chat
+      const errorMessage = e instanceof Error && e.message.includes('size limit')
+        ? 'This passage is too long for Deep Dive. Select a shorter section and try again.'
+        : 'Deep Dive was interrupted. Try again, or select a shorter passage if the response keeps timing out.';
       setChatHistory(prev => prev.map(msg =>
-        msg.id === aiMsgId ? { ...msg, text: "Sorry, I encountered an error. Please try again." } : msg
+        msg.id === aiMsgId ? { ...msg, text: errorMessage } : msg
       ));
     } finally {
       setIsAiThinking(false);
