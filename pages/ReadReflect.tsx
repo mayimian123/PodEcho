@@ -5,7 +5,7 @@ import { Podcast, Note, NoteType, ChatMessage } from '../types';
 import { extractInsight, streamDeepDive, generateSummary, summarizeChat } from '../services/geminiService';
 import { generateReportHTML } from '../services/reportGenerator';
 import { Button } from '../components/Button';
-import { ArrowLeft, Download, Highlighter, Sparkles, MessageSquare, Trash2, Edit2, X, Send, Save, ArrowUp, ChevronRight, FileCode, FileText } from 'lucide-react';
+import { ArrowLeft, Download, Highlighter, Sparkles, MessageSquare, Trash2, X, Save, ArrowUp } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 const MAX_DEEP_DIVE_SELECTION = 3_000;
@@ -27,7 +27,6 @@ export const ReadReflect: React.FC = () => {
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
   const [showReportPreview, setShowReportPreview] = useState(false);
   const [chatContext, setChatContext] = useState<string>('');
-  const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [notesReady, setNotesReady] = useState(false);
 
   // Selection Popover State
@@ -37,12 +36,9 @@ export const ReadReflect: React.FC = () => {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const storageKey = id ? `podecho-notes-${id}` : '';
 
-  // ... (existing useEffects)
-
   const handleGenerateReport = async () => {
-    setIsExportMenuOpen(false);
     setIsGeneratingReport(true);
-    setShowReportPreview(true); // Open modal immediately to show loading state
+    setShowReportPreview(true);
 
     if (!podcast) return;
 
@@ -53,14 +49,10 @@ export const ReadReflect: React.FC = () => {
     };
 
     try {
-      // Pass shownotes to summary generation 
-      // Note: podcast.shownotes might be undefined if not in interface yet, check it.
-      // We added shownotes to Podcast interface in step 782.
       const data = await generateSummary(podcast.title, stats, notes, podcast.shownotes || '');
       setSummaryData(data);
     } catch (e) {
       console.error("Failed to generate report summary", e);
-      // Allow manual export even if summary fails? Maybe just show error in modal.
     } finally {
       setIsGeneratingReport(false);
     }
@@ -81,8 +73,6 @@ export const ReadReflect: React.FC = () => {
     URL.revokeObjectURL(url);
     setShowReportPreview(false);
   };
-
-  // ... existing handleExportPDF ...
 
   // --- Selection Logic ---
 
@@ -258,41 +248,6 @@ export const ReadReflect: React.FC = () => {
     setChatHistory([]);
     setChatContext('');
     setIsAiThinking(false);
-  };
-
-  const handleExportHTML = () => {
-    if (!podcast) return;
-    const htmlContent = generateReportHTML(podcast, notes);
-    const blob = new Blob([htmlContent], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `podecho-report-${podcast.id}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    setIsExportMenuOpen(false);
-  };
-
-  const handleExportPDF = () => {
-    if (!podcast) return;
-    const htmlContent = generateReportHTML(podcast, notes);
-
-    // Open in new window and trigger print
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(htmlContent);
-      printWindow.document.close();
-      // Allow images/styles to load then print
-      setTimeout(() => {
-        printWindow.focus();
-        printWindow.print();
-        // Optional: printWindow.close();
-      }, 500);
-    }
-    setIsExportMenuOpen(false);
   };
 
   // Scroll chat to bottom

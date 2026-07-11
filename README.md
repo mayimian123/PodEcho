@@ -8,6 +8,8 @@ An AI podcast memory tool that helps listeners retain what they hear and turn it
 
 > The repository is ready for a Vercel demo: podcast data and transcripts ship as static assets, while AI reflection runs through server-side Vercel Functions.
 
+![PodEcho landing page](./docs/images/landing.png)
+
 ## The Problem
 
 People spend hours listening to thoughtful podcasts, but most insights disappear soon after the episode ends.
