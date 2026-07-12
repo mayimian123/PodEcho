@@ -16,6 +16,12 @@ People spend hours listening to thoughtful podcasts, but most insights disappear
 Bookmarks and summaries help with recall, but they rarely turn passive listening into active understanding.
 PodEcho focuses on the learning loop after listening: mark the moment, reflect with AI, and turn scattered thoughts into a reusable learning report.
 
+## Content sources and usage
+
+The current demo library contains a small set of podcast episodes initially discovered through BestBlogs.dev and RSS. PodEcho preserves links to the original publishers wherever available; episode content and related rights remain with their respective creators.
+
+Transcripts and excerpts in this repository are included to demonstrate the learning workflow, not to republish or replace the original episodes. Before a public production release, full transcripts should be replaced with short excerpts unless redistribution permission has been confirmed. Future ingestion is intended for user-provided or authorized audio/RSS sources, with transcription handled through Whisper or a comparable speech-to-text service.
+
 ## How It Works
 
 ### 1. Find a high-signal episode
